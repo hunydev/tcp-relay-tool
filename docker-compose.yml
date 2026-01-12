@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+      - "9000:9000"  # Echo server for testing
+      - "9001-9010:9001-9010"  # Range for TCP server listeners
+    environment:
+      - PORT=8080
+      - AUTH_TOKEN=${AUTH_TOKEN:-}
+      - SSRF_ALLOWLIST=${SSRF_ALLOWLIST:-}
+      - MAX_PAYLOAD_SIZE=${MAX_PAYLOAD_SIZE:-1048576}
+      - IDLE_TIMEOUT=${IDLE_TIMEOUT:-300000}
+      - ENABLE_ECHO_SERVER=true
+      - DATA_DIR=/app/data
+    volumes:
+      - server-data:/app/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  server-data:

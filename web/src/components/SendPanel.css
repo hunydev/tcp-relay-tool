@@ -1,0 +1,114 @@
+.send-panel {
+  display: flex;
+  flex-direction: column;
+  background: #1e1e1e;
+  border-top: 1px solid #333;
+}
+
+.send-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #252525;
+  border-bottom: 1px solid #333;
+}
+
+.encoding-toggle {
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.encoding-toggle button {
+  background: #333;
+  border: none;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: #aaa;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.encoding-toggle button:hover {
+  background: #444;
+}
+
+.encoding-toggle button.active {
+  background: #0d47a1;
+  color: #fff;
+}
+
+.byte-count {
+  font-size: 11px;
+  color: #888;
+}
+
+.warning {
+  color: #f44336;
+  font-weight: 500;
+}
+
+.send-panel textarea {
+  flex: 1;
+  min-height: 80px;
+  max-height: 200px;
+  padding: 12px;
+  background: #1a1a1a;
+  border: none;
+  color: #e0e0e0;
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.send-panel textarea:focus {
+  outline: none;
+}
+
+.send-panel textarea::placeholder {
+  color: #555;
+}
+
+.send-panel textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.send-panel textarea.invalid {
+  background: rgba(244, 67, 54, 0.1);
+}
+
+.send-panel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #252525;
+}
+
+.hint {
+  font-size: 11px;
+  color: #666;
+}
+
+.send-btn {
+  background: #0d47a1;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.send-btn:hover:not(:disabled) {
+  background: #1565c0;
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
