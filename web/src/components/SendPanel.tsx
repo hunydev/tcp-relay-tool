@@ -7,9 +7,12 @@ interface Props {
   disabled?: boolean;
 }
 
+type LineEnding = 'none' | 'lf' | 'crlf';
+
 export function SendPanel({ onSend, disabled }: Props) {
   const [payload, setPayload] = useState('');
   const [sending, setSending] = useState(false);
+  const [lineEnding, setLineEnding] = useState<LineEnding>('none');
   const sendEncoding = useStore((s) => s.sendEncoding);
   const setSendEncoding = useStore((s) => s.setSendEncoding);
   const selectedSessionId = useStore((s) => s.selectedSessionId);
@@ -17,16 +20,24 @@ export function SendPanel({ onSend, disabled }: Props) {
   const handleSend = useCallback(async () => {
     if (!payload.trim() || sending || disabled) return;
     
+    let dataToSend = payload;
+    
+    // Append line ending if selected (only for text mode)
+    if (sendEncoding === 'text' && lineEnding !== 'none') {
+      const suffix = lineEnding === 'crlf' ? '\r\n' : '\n';
+      dataToSend = payload + suffix;
+    }
+    
     setSending(true);
     try {
-      await onSend(payload, sendEncoding);
+      await onSend(dataToSend, sendEncoding);
       setPayload('');
     } catch (err) {
       console.error('Send failed:', err);
     } finally {
       setSending(false);
     }
-  }, [payload, sendEncoding, sending, disabled, onSend]);
+  }, [payload, sendEncoding, lineEnding, sending, disabled, onSend]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -35,9 +46,15 @@ export function SendPanel({ onSend, disabled }: Props) {
     }
   };
 
+  // Calculate byte length including potential line ending
+  let effectivePayload = payload;
+  if (sendEncoding === 'text' && lineEnding !== 'none') {
+    effectivePayload = payload + (lineEnding === 'crlf' ? '\r\n' : '\n');
+  }
+  
   const byteLength = sendEncoding === 'hex'
     ? Math.floor(payload.replace(/\s/g, '').length / 2)
-    : new TextEncoder().encode(payload).length;
+    : new TextEncoder().encode(effectivePayload).length;
 
   const isValidHex = sendEncoding !== 'hex' || /^[0-9a-fA-F\s]*$/.test(payload);
   const isOverLimit = byteLength > 1048576; // 1MB
@@ -59,8 +76,26 @@ export function SendPanel({ onSend, disabled }: Props) {
             Hex
           </button>
         </div>
+        
+        {sendEncoding === 'text' && (
+          <div className="line-ending-toggle">
+            <span className="line-ending-label">Line ending:</span>
+            <select 
+              value={lineEnding} 
+              onChange={(e) => setLineEnding(e.target.value as LineEnding)}
+            >
+              <option value="none">None</option>
+              <option value="lf">LF (\n)</option>
+              <option value="crlf">CRLF (\r\n)</option>
+            </select>
+          </div>
+        )}
+        
         <span className="byte-count">
           {byteLength.toLocaleString()} bytes
+          {lineEnding !== 'none' && sendEncoding === 'text' && (
+            <span className="line-ending-indicator"> +{lineEnding === 'crlf' ? '\\r\\n' : '\\n'}</span>
+          )}
           {isOverLimit && <span className="warning"> (exceeds 1MB limit!)</span>}
         </span>
         {!isValidHex && <span className="warning">Invalid hex format</span>}

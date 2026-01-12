@@ -124,6 +124,9 @@ function handleMessage(client: AuthenticatedClient, message: WSMessage): void {
     case 'session.close':
       handleSessionClose(client, message);
       break;
+    case 'session.delete':
+      handleSessionDelete(client, message);
+      break;
     case 'tcp.send':
       handleTcpSend(client, message);
       break;
@@ -220,18 +223,27 @@ function handleSessionClose(client: AuthenticatedClient, message: WSMessage): vo
     return;
   }
 
-  // Try client session first
+  // Try to close active session first (in-memory)
+  let closedActive = false;
   let result = tcpClient.closeSession(sessionId);
-  if (!result.success) {
-    // Try server session
+  if (result.success) {
+    closedActive = true;
+  } else {
     result = tcpServer.stopServer(sessionId);
+    if (result.success) {
+      closedActive = true;
+    }
   }
 
-  if (!result.success) {
+  // Update DB status regardless
+  const session = db.getSession(sessionId);
+  if (session) {
+    db.updateSessionStatus(sessionId, 'disconnected');
+  } else if (!closedActive) {
     send(client.ws, {
       type: 'error',
       requestId: message.requestId,
-      payload: { message: result.error },
+      payload: { message: 'Session not found' },
     });
     return;
   }
@@ -243,6 +255,44 @@ function handleSessionClose(client: AuthenticatedClient, message: WSMessage): vo
   });
 
   broadcast({ type: 'session.status', payload: { sessionId, status: 'disconnected' } });
+}
+
+function handleSessionDelete(client: AuthenticatedClient, message: WSMessage): void {
+  const { sessionId } = message.payload || {};
+  
+  if (!sessionId) {
+    send(client.ws, {
+      type: 'error',
+      requestId: message.requestId,
+      payload: { message: 'sessionId is required' },
+    });
+    return;
+  }
+
+  // First close any active connections
+  tcpClient.closeSession(sessionId);
+  tcpServer.stopServer(sessionId);
+
+  // Delete from database
+  const session = db.getSession(sessionId);
+  if (!session) {
+    send(client.ws, {
+      type: 'error',
+      requestId: message.requestId,
+      payload: { message: 'Session not found' },
+    });
+    return;
+  }
+
+  db.deleteSession(sessionId);
+
+  send(client.ws, {
+    type: 'session.delete',
+    requestId: message.requestId,
+    payload: { sessionId },
+  });
+
+  broadcast({ type: 'session.deleted', payload: { sessionId } });
 }
 
 function handleTcpSend(client: AuthenticatedClient, message: WSMessage): void {

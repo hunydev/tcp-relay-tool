@@ -20,6 +20,7 @@ function App() {
   const setLogs = useStore((s) => s.setLogs);
   const addServerConnection = useStore((s) => s.addServerConnection);
   const removeServerConnection = useStore((s) => s.removeServerConnection);
+  const removeSession = useStore((s) => s.removeSession);
   const selectedSessionId = useStore((s) => s.selectedSessionId);
   const selectedConnId = useStore((s) => s.selectedConnId);
   const setSelectedSession = useStore((s) => s.setSelectedSession);
@@ -55,13 +56,19 @@ function App() {
       removeServerConnection(connId);
     });
 
+    const unsubDeleted = subscribe('session.deleted', (msg) => {
+      const { sessionId } = msg.payload;
+      removeSession(sessionId);
+    });
+
     return () => {
       unsubStatus();
       unsubRecv();
+      unsubDeleted();
       unsubConnOpen();
       unsubConnClose();
     };
-  }, [subscribe, updateSessionStatus, addLog, addServerConnection, removeServerConnection]);
+  }, [subscribe, updateSessionStatus, addLog, addServerConnection, removeServerConnection, removeSession]);
 
   // Fetch sessions on connect
   useEffect(() => {
@@ -133,6 +140,16 @@ function App() {
     updateSessionStatus(selectedSessionId, 'disconnected');
   }, [selectedSessionId, send, updateSessionStatus]);
 
+  const handleDeleteSession = useCallback(async (sessionId: string) => {
+    const msg = await send({
+      type: 'session.delete',
+      payload: { sessionId },
+    });
+    if (msg.type !== 'error') {
+      removeSession(sessionId);
+    }
+  }, [send, removeSession]);
+
   const handleReconnect = useCallback(async () => {
     if (!selectedSessionId) return;
     await send({
@@ -199,6 +216,7 @@ function App() {
           <SessionList
             onCreateClient={() => setShowCreateClient(true)}
             onCreateServer={() => setShowCreateServer(true)}
+            onDeleteSession={handleDeleteSession}
           />
         </aside>
 

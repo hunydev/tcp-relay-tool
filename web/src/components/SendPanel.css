@@ -39,6 +39,37 @@
   color: #fff;
 }
 
+.line-ending-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.line-ending-label {
+  font-size: 11px;
+  color: #888;
+}
+
+.line-ending-toggle select {
+  background: #333;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #e0e0e0;
+  cursor: pointer;
+}
+
+.line-ending-toggle select:focus {
+  outline: none;
+  border-color: #0d47a1;
+}
+
+.line-ending-indicator {
+  color: #4caf50;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
 .byte-count {
   font-size: 11px;
   color: #888;

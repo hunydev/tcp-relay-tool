@@ -1,0 +1,28 @@
+[Unit]
+Description=TCP Relay Web UI Server
+After=network.target
+
+[Service]
+Type=simple
+User=exedev
+WorkingDirectory=/home/exedev/tcp-relay-tool/server
+ExecStart=/usr/bin/node /home/exedev/tcp-relay-tool/server/dist/index.js
+Restart=always
+RestartSec=5
+
+# Environment variables
+Environment=PORT=8000
+Environment=DATA_DIR=/home/exedev/tcp-relay-tool/server/data
+Environment=ENABLE_ECHO_SERVER=true
+# Optional: set AUTH_TOKEN for authentication
+# Environment=AUTH_TOKEN=your-secret-token
+# Optional: set SSRF_ALLOWLIST to restrict connections
+# Environment=SSRF_ALLOWLIST=127.0.0.1,10.0.0.0/8
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=tcp-relay
+
+[Install]
+WantedBy=multi-user.target

@@ -16,6 +16,7 @@ interface AppState {
   setSessions: (sessions: Session[]) => void;
   addSession: (session: Session) => void;
   updateSessionStatus: (sessionId: string, status: Session['status'], error?: string) => void;
+  removeSession: (sessionId: string) => void;
   
   // Server Connections
   serverConnections: Map<string, ServerConnection[]>;
@@ -72,6 +73,11 @@ export const useStore = create<AppState>()(
         sessions: state.sessions.map(s => 
           s.id === sessionId ? { ...s, status, error } : s
         )
+      })),
+      removeSession: (sessionId) => set((state) => ({
+        sessions: state.sessions.filter(s => s.id !== sessionId),
+        selectedSessionId: state.selectedSessionId === sessionId ? null : state.selectedSessionId,
+        selectedConnId: state.selectedSessionId === sessionId ? null : state.selectedConnId,
       })),
       
       // Server Connections

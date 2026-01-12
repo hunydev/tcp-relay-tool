@@ -5,9 +5,10 @@ import './SessionList.css';
 interface Props {
   onCreateClient: () => void;
   onCreateServer: () => void;
+  onDeleteSession: (sessionId: string) => void;
 }
 
-export function SessionList({ onCreateClient, onCreateServer }: Props) {
+export function SessionList({ onCreateClient, onCreateServer, onDeleteSession }: Props) {
   const sessions = useStore((s) => s.sessions);
   const serverConnections = useStore((s) => s.serverConnections);
   const selectedSessionId = useStore((s) => s.selectedSessionId);
@@ -35,6 +36,12 @@ export function SessionList({ onCreateClient, onCreateServer }: Props) {
 
   const getConnStatusColor = (status: ServerConnection['status']) => {
     return status === 'connected' ? 'status-green' : 'status-gray';
+  };
+
+  const handleDelete = (e: React.MouseEvent, sessionId: string) => {
+    e.stopPropagation();
+    // Simple confirmation - could be replaced with a modal later
+    onDeleteSession(sessionId);
   };
 
   return (
@@ -68,6 +75,13 @@ export function SessionList({ onCreateClient, onCreateServer }: Props) {
                   {session.remoteHost}:{session.remotePort}
                 </span>
                 <span className="session-status">{session.status}</span>
+                <button 
+                  className="delete-btn" 
+                  onClick={(e) => handleDelete(e, session.id)}
+                  title="Delete session"
+                >
+                  ×
+                </button>
               </li>
             ))}
           </ul>
@@ -91,6 +105,13 @@ export function SessionList({ onCreateClient, onCreateServer }: Props) {
                     <span className={`status-dot ${getStatusColor(session.status)}`} />
                     <span className="session-name">:{session.listenPort}</span>
                     <span className="session-status">{session.status}</span>
+                    <button 
+                      className="delete-btn" 
+                      onClick={(e) => handleDelete(e, session.id)}
+                      title="Delete session"
+                    >
+                      ×
+                    </button>
                   </div>
                   {conns.length > 0 && (
                     <ul className="connections-list">

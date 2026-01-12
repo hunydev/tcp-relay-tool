@@ -11,6 +11,8 @@ Think of it as "Postman for TCP" or "RequestBin for raw sockets".
 - **Real-time Updates**: WebSocket-based communication for instant feedback
 - **Encoding Options**: Text (UTF-8) or Hex display/input
 - **Framing Options**: Raw or newline-delimited messages
+- **Line Ending Options**: Automatically append LF (`\n`) or CRLF (`\r\n`) when sending
+- **Session Management**: Create, disconnect, reconnect, and delete sessions
 - **Logging**: All messages are logged with timestamps and stored in SQLite
 - **Authentication**: Optional Bearer token protection
 - **SSRF Protection**: Optional allowlist for restricting outbound connections
@@ -79,7 +81,9 @@ docker compose up -d
 3. Select framing (raw or newline) and encoding (text or hex)
 4. Click "Connect"
 5. Type in the send panel and click "Send" or press Ctrl+Enter
-6. View responses in the log viewer
+6. Optionally select a line ending (None, LF, or CRLF) to auto-append
+7. View responses in the log viewer
+8. Use the "×" button on session items to delete them
 
 ### TCP Server Mode
 

@@ -49,6 +49,8 @@ export type WSMessageType =
   | 'auth.result'
   | 'session.create'
   | 'session.close'
+  | 'session.delete'
+  | 'session.deleted'
   | 'session.list'
   | 'session.status'
   | 'tcp.connect'
